@@ -126,18 +126,15 @@ export class UsersListComponent implements OnInit {
   }
 
   updateUser(): void {
-    if (!this.validatePasswords()) {
-      this.errorMessage = 'Passwords do not match.';
-      return; 
-    }
-    if (!this.newuser.nom || !this.newuser.prenom || this.newuser.matricule === 0 || 
-      this.newuser.shift === '0' || this.newuser.direction === '0' || 
-      this.newuser.zone === '0' || this.newuser.role === '0' || 
-      this.newuser.maxLeaveDaysPerYear === 0 || !this.newuser.password) {
+   
+    if (!this.selectedUser.nom || !this.selectedUser.prenom || !this.selectedUser.matricule || 
+      !this.selectedUser.shift  || !this.selectedUser.direction || 
+      !this.selectedUser.zone || !this.selectedUser.role || 
+      !this.selectedUser.maxLeaveDaysPerYear) {
     
     this.errorMessage = 'All fields are required.';
     Swal2.fire('All fields are required.', ' :)', 'warning');
-    return; // Stop execution if any required field is empty
+    return;
   }
 
     if (this.selectedUser.id) {
@@ -145,7 +142,8 @@ export class UsersListComponent implements OnInit {
         () => {
           console.log('User updated successfully');
           this.closeModal('updateUserModal');
-          this.selectedUser = this.initializeUser(); // Reset the form after a successful update
+          this.selectedUser = this.initializeUser();
+          Swal2.fire('User updated successfully', ' :)', 'success'); // Reset the form after a successful update
           this.getAllUsers(); // Refresh the user list
         },
         (error) => {
@@ -176,6 +174,7 @@ export class UsersListComponent implements OnInit {
         this.newuser = this.initializeUser();
         this.confpassword = ''; // Clear the confirm password field
         this.addConfPassword = ''; // Clear the add user modal confirm password field
+        Swal2.fire('User added successfully', ' :)', 'success');
         this.getAllUsers();
       },
       (error) => {

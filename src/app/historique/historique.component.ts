@@ -7,6 +7,7 @@ import { data } from 'jquery';
 import { badgeManquant } from '../models/badgeManquant.model';
 import { timeAdgesment } from '../models/timeAdjusment.model';
 import { ActivatedRoute } from '@angular/router';
+import { User } from '../models/user.model';
 
 @Component({
   selector: 'app-historique',
@@ -22,39 +23,93 @@ export class HistoriqueComponent implements OnInit {
   @Input() user: any;
   errorMessage: any;
   constructor(private service1Service: Service1Service,private route: ActivatedRoute) { }
-
-  ngOnInit(): void {
-    if(!this.user){
-      this.user = JSON.parse(localStorage.getItem('user') || '{}');
-    }
-    //this.user = JSON.parse(localStorage.getItem('user') || '{}');
-    this.activateTab('#list-profile');
-    this.getAllconges();
-    this.getAllBadges();
-    this.getAllChangeHoraire();
-    this.getAllComponsation();
-    this.getAllPermitions();
+  ouruser: User = this.initializeUser();
+  activeTab: string = 'list-Conge';
+  years: number[] = [];
 
 
+filterMonth?:number=0;
+filterYear?:number=2024;
 
-
-    this.route.queryParams.subscribe(params => {
-      const tabType = params['type'];
-      if (tabType) {
-        this.setActiveTab(tabType);
-      }
-    });
+ngOnInit(): void {
+  if (!this.user) {
+    this.user = JSON.parse(localStorage.getItem('user') || '{}');
   }
 
-  activateTab(tabSelector: string): void {
-    // Sélectionne l'onglet spécifié et l'affiche
-    const tabElement = document.querySelector(tabSelector) as HTMLElement;
+  this.getAllconges();
+  this.getAllBadges();
+  this.getAllChangeHoraire();
+  this.getAllComponsation();
+  this.getAllPermitions();
+
+  this.route.queryParams.subscribe(params => {
+    const tabType = params['type'];
+    if (tabType) {
+      console.log('Tab type from query params:', tabType);
+      this.setActiveTab(tabType);
+    }
+  });
+
+  this.activateTablist();
+  this.generateYears();
+}
+
+  generateYears() {
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear + 2; year >= currentYear - 10; year--) {
+      this.years.push(year);
+    }
+  }
+  initializeUser(): User {
+    return {
+      id: 0,
+      nom: '',
+      prenom: '',
+      matricule: 0,
+      shift: '0',
+      direction: '0',
+      zone: '0',
+      role: '0',
+      totalLeaveDaysTaken: 0,
+      maxLeaveDaysPerYear: 0,
+      password: ''
+    };
+  }
+
+
+
+  toggleDetail(user: User) {
+    if (this.ouruser === user) {
+      // If the same user is clicked, toggle the visibility
+      this.ouruser.showDetailHist = !this.ouruser.showDetailHist;
+      this.ouruser= this.initializeUser();
+    } else {
+      // If a different user is clicked, show the details for the new user
+      this.ouruser = user;
+      this.ouruser.showDetailHist = true;
+      
+    }
+  }
+
+
+
+
+
+
+
+
+
+  
+
+  activateTablist(): void {
+    const tabSelector = `#${this.activeTab}`;
+    const tabElement = document.querySelector(`[href="${tabSelector}"]`) as HTMLElement;
     if (tabElement) {
       const tab = new bootstrap.Tab(tabElement);
       tab.show();
     }
   }
-
+  
 
   getAllconges():void{
     this.service1Service.getAllconges(this.user.id).subscribe(
@@ -66,6 +121,18 @@ export class HistoriqueComponent implements OnInit {
       }
     );
   }
+
+
+
+  searchConges(): void {
+    console.log('Searching with', this.filterMonth, this.filterYear);
+    this.service1Service.filterConge(this.user.id, this.filterMonth, this.filterYear)
+      .subscribe(
+        data => this.conges = data,
+        error => this.errorMessage = 'An error occurred while fetching the data.'
+      );
+  }
+  
 
   getAllBadges():void{
     this.service1Service.getAllbadges(this.user.id).subscribe(
@@ -112,31 +179,32 @@ getAllComponsation(){
 
 
 
-activeTab: string = 'list-Conge';
 
 
 
 
-  setActiveTab(tabType: string): void {
-    switch (tabType) {
-      case 'conge':
-        this.activeTab = 'list-Conge';
-        break;
-      case 'badge':
-        this.activeTab = 'list-BadgeManquant';
-        break;
-      case 'changementHoraire':
-        this.activeTab = 'list-ChangementHoraire';
-        break;
-      case 'permision':
-        this.activeTab = 'list-Permision';
-        break;
-      case 'componsation':
-        this.activeTab = 'list-Componsation';
-        break;
-      default:
-        this.activeTab = 'list-Conge'; // Onglet par défaut
-    }
+
+setActiveTab(tabType: string): void {
+  switch (tabType) {
+    case 'conge':
+      this.activeTab = 'list-Conge';
+      break;
+    case 'badge':
+      this.activeTab = 'list-BadgeManquant';
+      break;
+    case 'changementHoraire':
+      this.activeTab = 'list-ChangementHoraire';
+      break;
+    case 'permision':
+      this.activeTab = 'list-Permision';
+      break;
+    case 'componsation':
+      this.activeTab = 'list-Componsation';
+      break;
+    default:
+      this.activeTab = 'list-Conge'; // Onglet par défaut
   }
+}
+
 
 }

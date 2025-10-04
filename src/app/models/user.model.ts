@@ -11,4 +11,5 @@ export interface User {
   totalLeaveDaysTaken: number;
   maxLeaveDaysPerYear: number;
   showDetail?: boolean;
+  showDetailHist?: boolean;
 }

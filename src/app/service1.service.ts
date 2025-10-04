@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Conge } from './models/conge.model';
 import { badgeManquant } from './models/badgeManquant.model';
@@ -34,6 +34,7 @@ export class Service1Service {
     searchDepartments:`${this.baseUrl}/api/User/search/departments`,
     searchArticle:`${this.baseUrl}/api/User/search/articles`,
     createComande:`${this.baseUrl}/api/User/createComande`,
+    filtreConge:`${this.baseUrl}/api/User/conges`,
   };
 
   constructor(private http: HttpClient) {}
@@ -88,11 +89,25 @@ export class Service1Service {
       return this.http.get<User[]>(this.apiEndpoints.AllUsers);
   }
 
-  getAllconges(userId: number):Observable<Conge[]>{
+  getAllconges(userId: number): Observable<Conge[]> {
     const url = `${this.apiEndpoints.conges}/${userId}`;
     return this.http.get<Conge[]>(url);
   }
+  
+  filterConge(userId: number, month?: number, year?: number): Observable<Conge[]> {
+    let url = `${this.apiEndpoints.filtreConge}/${userId}/date`;
+    let params = new HttpParams();
+    
+    if (month !== undefined) {
+      params = params.set('month', month.toString());
+    }
+    
+    if (year !== undefined) {
+      params = params.set('year', year.toString());
+    }
 
+    return this.http.get<Conge[]>(url, { params });
+  }
   getAllbadges(userId: number):Observable<badgeManquant[]>{
     const url = `${this.apiEndpoints.BadgesManquantes}/${userId}`;
     return this.http.get<badgeManquant[]>(url);

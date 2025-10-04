@@ -9,51 +9,92 @@
     <div class="list-group" id="list-tab" role="tablist">
       <div class="list-group" id="list-tab" role="tablist">
         <a class="list-group-item list-group-item-action" 
-           id="list-Conge-list" 
-           [class.active]="activeTab === 'list-Conge'" 
-           data-bs-toggle="list" 
-           href="#list-Conge" 
-           role="tab" 
-           aria-controls="Conge">Conge</a>
-        
-        <a class="list-group-item list-group-item-action" 
-           id="list-BadgeManquant-list" 
-           [class.active]="activeTab === 'list-BadgeManquant'" 
-           data-bs-toggle="list" 
-           href="#list-BadgeManquant" 
-           role="tab" 
-           aria-controls="BadgeManquant">Badge Manquant</a>
+     id="list-Conge-list" 
+     [class.active]="activeTab === 'list-Conge'" 
+     data-bs-toggle="list" 
+     href="#list-Conge" 
+     role="tab" 
+     aria-controls="Conge">Conge
+     <span class="fa-stack float-right">
+       <i (click)="toggleDetail(user)" class="fa fa-chevron-down fa-lg" style="color:#000000"></i>
+     </span>
+  </a>
+          <form class="list-group-item" *ngIf="user.showDetailHist" (ngSubmit)="searchConges()">
+            <div class="form-group mb-3">
+              <label for="month">Month :</label>
+              <select id="month" class="form-control" [(ngModel)]="filterMonth" name="month">
+                <option value="0" disabled selected>Select Month</option>
+                <option value="">All</option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+          
+            <div class="form-group mb-3">
+              <label for="year">Year :</label>
+              <select id="year" class="form-control" [(ngModel)]="filterYear" name="year">
+                <option value="0" disabled selected>Select Year</option>
+                <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+              </select>
+            </div>
+          
+            <button type="submit" class="btn btn-primary">
+              <i class="fa fa-search fa-lg" style="color:#ffffff"></i>
+              Search
+            </button>
+          </form>
+          
+          
+            
+          
+          <a class="list-group-item list-group-item-action" 
+          id="list-BadgeManquant-list" 
+          [class.active]="activeTab === 'list-BadgeManquant'" 
+          data-bs-toggle="list" 
+          href="#list-BadgeManquant" 
+          role="tab" 
+          aria-controls="BadgeManquant">Badge Manquant</a>
   
-        <a class="list-group-item list-group-item-action" 
-           id="list-ChangementHoraire-list" 
-           [class.active]="activeTab === 'list-ChangementHoraire'" 
-           data-bs-toggle="list" 
-           href="#list-ChangementHoraire" 
-           role="tab" 
-           aria-controls="ChangementHoraire">Changement Horaire</a>
+          <a class="list-group-item list-group-item-action" 
+          id="list-ChangementHoraire-list" 
+          [class.active]="activeTab === 'list-ChangementHoraire'" 
+          data-bs-toggle="list" 
+          href="#list-ChangementHoraire" 
+          role="tab" 
+          aria-controls="ChangementHoraire">Changement Horaire</a>
   
-        <a class="list-group-item list-group-item-action" 
-           id="list-Permision-list" 
-           [class.active]="activeTab === 'list-Permision'" 
-           data-bs-toggle="list" 
-           href="#list-Permision" 
-           role="tab" 
-           aria-controls="Permision">Permision</a>
+          <a class="list-group-item list-group-item-action" 
+          id="list-Permision-list" 
+          [class.active]="activeTab === 'list-Permision'" 
+          data-bs-toggle="list" 
+          href="#list-Permision" 
+          role="tab" 
+          aria-controls="Permision">Permision</a>
   
-        <a class="list-group-item list-group-item-action" 
-           id="list-Componsation-list" 
-           [class.active]="activeTab === 'list-Componsation'" 
-           data-bs-toggle="list" 
-           href="#list-Componsation" 
-           role="tab" 
-           aria-controls="Componsation">Componsation</a>
+          <a class="list-group-item list-group-item-action" 
+          id="list-Componsation-list" 
+          [class.active]="activeTab === 'list-Componsation'" 
+          data-bs-toggle="list" 
+          href="#list-Componsation" 
+          role="tab" 
+          aria-controls="Componsation">Componsation</a>
       </div>
     </div>
   </div>
   <div class="col-8">
     <!-- Contenu des onglets -->
     <div class="tab-content" id="nav-tabContent">
-      <div class="tab-pane fade show active" id="list-Conge" role="tabpanel" aria-labelledby="list-Conge-list">
+      <div class="tab-pane fade " id="list-Conge" role="tabpanel" aria-labelledby="list-Conge-list">
         <table class="table">
           <caption>List of Conges</caption>
           <thead>
